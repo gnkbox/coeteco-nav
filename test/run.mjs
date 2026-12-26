@@ -156,4 +156,22 @@ const pick = s => Object.fromEntries(KEYS.map(k => [k, s[k]]));
   ok(p.crs('42').open && !p.ch(K1).open, 'open state: going back is remembered too');
 }
 
+// 閉じると元のページのスクロール設定が戻る
+{
+  const ways = {
+    'second press': p => p.w.eval(code),
+    'close button': p => p.$('x').click(),
+    'Esc': p => p.w.document.dispatchEvent(new p.w.KeyboardEvent('keydown', { key: 'Escape' })),
+  };
+  for (const [name, closeBy] of Object.entries(ways)) {
+    const p = openClassroom({ setup: win => { win.document.documentElement.style.overflow = 'auto'; } });
+    const css = p.w.document.documentElement.style;
+    const locked = css.overflow === 'hidden';
+    closeBy(p);
+    const first = !p.w.document.getElementById('cnav-host') && css.overflow === 'auto';
+    p.w.eval(code); closeBy(p);
+    ok(locked && first && !p.w.document.getElementById('cnav-host') && css.overflow === 'auto', `close: ${name} restores page scrolling, also after reopening`);
+  }
+}
+
 process.exit(fail ? 1 : 0);

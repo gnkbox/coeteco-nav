@@ -15,7 +15,7 @@
     return;
   }
   const prev = document.getElementById(HOST_ID);
-  if (prev) { prev.remove(); return; } // もう一度押すと閉じる
+  if (prev) { prev.shadowRoot.getElementById('x').click(); return; } // もう一度押すと閉じる(✕ と同じ後始末をする)
 
   /* ---------- 保存 ---------- */
   let S = null;
